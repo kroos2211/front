@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Liste des employés</title>
+</head>
+<body>
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+            <li style="color: green;">{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+    <h1>Liste des employés</h1>
+
+    <ul>
+        {% for emp in employees %}
+            <li>
+                <img src="{{ emp.photo.url }}" alt="{{ emp.name }}" width="100" height="100">
+                <br>
+                {{ emp.name }} - {{ emp.email }} - {{ emp.position }}
+            </li>
+        {% empty %}
+            <li>Aucun employé enregistré.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'add_employee' %}">Ajouter un employé</a>
+</body>
+</html>

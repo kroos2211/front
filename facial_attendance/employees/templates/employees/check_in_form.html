@@ -1,0 +1,70 @@
+<!-- templates/employees/check_in_form.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Pointage par Webcam</title>
+</head>
+<body>
+    <h2>📷 Pointage via Webcam</h2>
+
+    <!-- Formulaire invisible pour générer le token CSRF -->
+    <form id="csrf-form" method="post">
+        {% csrf_token %}
+    </form>
+
+    <video id="video" width="640" height="480" autoplay></video><br>
+    <button id="capture">📸 Capturer et Envoyer</button>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('capture');
+
+        // Récupère le token CSRF depuis l'input caché généré par {% csrf_token %}
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        // Activer la webcam
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(error => {
+                alert("Erreur d'accès à la webcam : " + error);
+            });
+
+        // Capture et envoi
+        captureBtn.addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob(blob => {
+                const formData = new FormData();
+                formData.append('photo', blob, 'capture.jpg');
+
+                fetch('/employees/checkin/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                })
+                .catch(error => {
+                    console.error('Erreur envoi:', error);
+                    alert("Erreur lors du pointage.");
+                });
+            }, 'image/jpeg');
+        });
+    </script>
+</body>
+</html>

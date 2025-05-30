@@ -1,0 +1,52 @@
+<!-- templates/employees/check_in.html -->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Pointage par reconnaissance faciale</title>
+</head>
+<body>
+    <h1>Pointage - Reconnaissance Faciale</h1>
+
+    <form id="checkInForm" enctype="multipart/form-data" method="post" action="{% url 'check_in' %}">
+        {% csrf_token %}
+        <label for="photo">Téléversez votre photo :</label><br />
+        <input type="file" id="photo" name="photo" accept="image/*" required /><br /><br />
+        <button type="submit">Pointer</button>
+    </form>
+
+    <div id="responseMessage" style="margin-top:20px; font-weight:bold;"></div>
+
+    <script>
+        // Pour éviter rechargement page et afficher message directement (AJAX basique)
+        const form = document.getElementById('checkInForm');
+        const responseDiv = document.getElementById('responseMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                responseDiv.style.color = 'green';
+                responseDiv.textContent = result.message + " Statut: " + result.statut;
+            } else {
+                responseDiv.style.color = 'red';
+                responseDiv.textContent = result.message;
+            }
+        });
+    </script>
+</body>
+</html>
